@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Decider - Discover Your Career Path</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    /* -------------------------------------------------------------
+       DESIGN SYSTEM & CUSTOM PROPERTIES
+       ------------------------------------------------------------- */
+    :root {
+      /* Colors */
+      --bg-dark: #0a0814;
+      --bg-card: rgba(20, 16, 38, 0.65);
+      --bg-card-hover: rgba(30, 25, 55, 0.85);
+      --bg-input: rgba(10, 8, 20, 0.8);
+      
+      --color-primary: #6366f1;       /* Indigo */
+      --color-primary-glow: rgba(99, 102, 241, 0.4);
+      --color-secondary: #d946ef;     /* Fuchsia */
+      --color-secondary-glow: rgba(217, 70, 239, 0.4);
+      --color-accent: #14b8a6;        /* Teal */
+      --color-accent-glow: rgba(20, 184, 166, 0.3);
+      
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-bright: #ffffff;
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-color-hover: rgba(255, 255, 255, 0.16);
+      
+      /* Gradients */
+      --grad-primary: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+      --grad-glow: linear-gradient(135deg, var(--color-primary-glow), var(--color-secondary-glow));
+      --grad-bg: radial-gradient(circle at 50% 50%, #15112e 0%, var(--bg-dark) 100%);
+      
+      /* Fonts */
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* -------------------------------------------------------------
+       BASE STYLES & RESET
+       ------------------------------------------------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-dark);
+      background-image: var(--grad-bg);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+    }
+
+    /* Glowing decorative backgrounds */
+    .glowing-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .glow-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.12;
+    }
+
+    .glow-1 {
+      top: -10%;
+      left: 10%;
+      width: 450px;
+      height: 450px;
+      background: var(--color-primary);
+      animation: float-slow 15s infinite alternate ease-in-out;
+    }
+
+    .glow-2 {
+      bottom: -15%;
+      right: 5%;
+      width: 550px;
+      height: 550px;
+      background: var(--color-secondary);
+      animation: float-slow 20s infinite alternate-reverse ease-in-out;
+    }
+
+    @keyframes float-slow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 30px) scale(1.1); }
+    }
+
+    /* -------------------------------------------------------------
+       CONTAINER & WRAPPER
+       ------------------------------------------------------------- */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      padding: 1.5rem;
+      margin: auto;
+      z-index: 10;
+    }
+
+    .quiz-card-wrapper {
+      background: var(--bg-card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border-color);
+      border-radius: 28px;
+      padding: 3rem;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6), 
+                  0 0 40px -10px rgba(99, 102, 241, 0.05);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), 
+                  border-color 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Card Glow Effect border */
+    .quiz-card-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--grad-primary);
+    }
+
+    /* -------------------------------------------------------------
+       WELCOME SCREEN STYLE
+       ------------------------------------------------------------- */
+    .screen {
+      display: none; /* Toggled by JavaScript */
+      animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-content {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .badge-pill {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      padding: 0.5rem 1.25rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .badge-pill svg {
+      color: var(--color-accent);
+    }
+
+    h1.main-title {
+      font-family: var(--font-heading);
+      font-size: 3.5rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      background: linear-gradient(to right, #ffffff, #c7d2fe, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Interactive Stats Badge Panel */
+    .welcome-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 3rem;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .stat-box:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border-color-hover);
+    }
+
+    .stat-number {
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 1rem 2.25rem;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--grad-primary);
+      color: var(--text-bright);
+      box-shadow: 0 8px 30px var(--color-primary-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px var(--color-primary-glow), 
+                  0 0 15px var(--color-secondary-glow);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    /* Welcome Graphic illustration styling */
+    .hero-art-container {
+      margin-bottom: 2rem;
+      position: relative;
+      height: 120px;
+    }
+
+    .spinning-compass {
+      animation: spin 30s linear infinite;
+      color: var(--color-primary);
+      filter: drop-shadow(0 0 15px var(--color-primary-glow));
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* -------------------------------------------------------------
+       QUIZ SCREEN STYLE
+       ------------------------------------------------------------- */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .quiz-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-primary);
+    }
+
+    .quiz-progress-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Progress Bar */
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 999px;
+      margin-bottom: 2.5rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%; /* Updated via JS */
+      background: var(--grad-primary);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 0 10px var(--color-primary-glow);
+    }
+
+    /* Question Container */
+    .question-title {
+      font-family: var(--font-heading);
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 2rem;
+      color: var(--text-bright);
+    }
+
+    /* Option Cards */
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .option-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .option-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-color-hover);
+      transform: translateX(4px);
+    }
+
+    .option-card.selected {
+      background: rgba(99, 102, 241, 0.08);
+      border-color: var(--color-primary);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+    }
+
+    .option-indicator {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .option-indicator {
+      background: var(--grad-primary);
+      border-color: transparent;
+      color: var(--text-bright);
+      box-shadow: 0 0 10px var(--color-primary-glow);
+    }
+
+    .option-text {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-main);
+      transition: color 0.2s ease;
+    }
+
+    .option-card.selected .option-text {
+      color: var(--text-bright);
+    }
+
+    /* Checkmark inside Option Card */
+    .option-checkmark {
+      margin-left: auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .option-card.selected .option-checkmark {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+      color: var(--bg-dark);
+    }
+
+    /* Navigation Footer */
+    .quiz-navigation {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.75rem;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-color-hover);
+      color: var(--text-bright);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* -------------------------------------------------------------
+       RESULTS SCREEN STYLE
+       ------------------------------------------------------------- */
+    .results-header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .results-header h2 {
+      font-family: var(--font-heading);
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #ffffff, #c7d2fe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.75rem;
+    }
+
+    .results-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    /* Recommendations Container */
+    .career-recommendations {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    /* Individual Career Card */
+    .career-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .career-card:hover {
+      border-color: var(--border-color-hover);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* #1 Featured Career Match Highlight */
+    .career-card.featured-match {
+      background: rgba(99, 102, 241, 0.03);
+      border-color: rgba(99, 102, 241, 0.3);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 
+                  inset 0 0 24px rgba(99, 102, 241, 0.05);
+    }
+
+    .career-card.featured-match::after {
+      content: 'TOP MATCH';
+      position: absolute;
+      top: 1.25rem;
+      right: 1.5rem;
+      background: var(--grad-primary);
+      color: var(--text-bright);
+      font-family: var(--font-heading);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 15px var(--color-primary-glow);
+    }
+
+    /* Card Top Layout */
+    .career-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .career-title-area {
+      max-width: 75%;
+    }
+
+    .career-domain {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
+    .career-name {
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      line-height: 1.25;
+    }
+
+    /* Match Gauge Visual */
+    .match-gauge-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+
+    .match-percentage {
+      font-family: var(--font-heading);
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--text-bright);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .match-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    /* Career Description */
+    .career-desc {
+      color: var(--text-main);
+      font-size: 1.05rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Skills & Subjects Tags */
+    .meta-tags-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 1.25rem 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .tag-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .tag-row-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      width: 100px;
+      flex-shrink: 0;
+    }
+
+    .tag-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tag-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.85rem;
+      border-radius: 8px;
+    }
+
+    .tag-pill.skill-tag {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+    }
+
+    .tag-pill.subject-tag {
+      background: rgba(20, 184, 166, 0.08);
+      border: 1px solid rgba(20, 184, 166, 0.15);
+      color: #99f6e4;
+    }
+
+    /* Roles & Action Steps */
+    .career-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .detail-section-title {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .detail-section-title svg {
+      color: var(--color-primary);
+    }
+
+    .detail-list {
+      list-style: none;
+    }
+
+    .detail-list li {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      padding-left: 1.25rem;
+      position: relative;
+    }
+
+    .detail-list li::before {
+      content: '•';
+      color: var(--color-accent);
+      font-weight: bold;
+      font-size: 1.2rem;
+      position: absolute;
+      left: 0.15rem;
+      top: -0.15rem;
+    }
+
+    .steps-list li::before {
+      content: '→';
+      color: var(--color-secondary);
+      font-weight: bold;
+      font-size: 0.95rem;
+      position: absolute;
+      left: 0.1rem;
+      top: -0.05rem;
+    }
+
+    /* -------------------------------------------------------------
+       OTHER MATCHES LIST
+       ------------------------------------------------------------- */
+    .other-matches-section {
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .other-matches-title {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .other-matches-title svg {
+      color: var(--color-secondary);
+    }
+
+    .other-matches-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .other-match-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+
+    .other-match-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .other-match-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .other-match-name {
+      font-weight: 600;
+      color: var(--text-bright);
+      font-size: 0.95rem;
+    }
+
+    .other-match-domain {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .other-match-percentage {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      color: var(--color-accent);
+      font-size: 1.1rem;
+    }
+
+    /* -------------------------------------------------------------
+       DISCLAIMER BOX
+       ------------------------------------------------------------- */
+    .disclaimer-box {
+      background: rgba(20, 184, 166, 0.04);
+      border: 1px solid rgba(20, 184, 166, 0.2);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 3rem;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .disclaimer-icon-container {
+      color: var(--color-accent);
+      flex-shrink: 0;
+      margin-top: 0.15rem;
+    }
+
+    .disclaimer-content h4 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 0.35rem;
+    }
+
+    .disclaimer-content p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer Controls */
+    .results-footer {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* -------------------------------------------------------------
+       RESPONSIVE DESIGN BREAKPOINTS
+       ------------------------------------------------------------- */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .quiz-card-wrapper {
+        padding: 2rem 1.5rem;
+        border-radius: 20px;
+      }
+
+      h1.main-title {
+        font-size: 2.5rem;
+      }
+
+      .subtitle {
+        font-size: 1rem;
+      }
+
+      .welcome-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+      }
+
+      .question-title {
+        font-size: 1.3rem;
+      }
+
+      .career-card-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .career-title-area {
+        max-width: 100%;
+      }
+
+      .match-gauge-wrapper {
+        align-items: flex-start;
+      }
+
+      .career-details-grid {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+
+      .tag-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+      }
+
+      .tag-row-label {
+        width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Decorative Glowing Accents -->
+  <div class="glowing-bg">
+    <div class="glow-circle glow-1"></div>
+    <div class="glow-circle glow-2"></div>
+  </div>
+
+  <div class="container">
+    <div class="quiz-card-wrapper">
+      
+      <!-- ==========================================
+           WELCOME SCREEN
+           ========================================== -->
+      <div id="welcome-screen" class="screen active">
+        <div class="welcome-content">
+          <!-- Compass Icon Badge -->
+          <div class="badge-pill">
+            <!-- Lucide: Compass -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            Career discovery awaits
+          </div>
+          
+          <div class="hero-art-container">
+            <!-- Large rotating glowing compass graphic -->
+            <svg class="spinning-compass" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" stroke-dasharray="4 4" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="url(#compass-grad)" />
+              <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+              <defs>
+                <linearGradient id="compass-grad" x1="7.76" y1="7.76" x2="16.24" y2="16.24" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#d946ef"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <h1 class="main-title">Career Decider</h1>
+          <p class="subtitle">Discover careers that align with your natural interests, problem-solving styles, and core values through this interactive guide.</p>
+          
+          <!-- Modern interactive welcome statistics panel -->
+          <div class="welcome-stats">
+            <div class="stat-box">
+              <div class="stat-number">12</div>
+              <div class="stat-label">Questions</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number">16</div>
+              <div class="stat-label">Career Fields</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number">~4</div>
+              <div class="stat-label">Minutes</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number">Top 3</div>
+              <div class="stat-label">Matches</div>
+            </div>
+          </div>
+
+          <button id="start-btn" class="btn btn-primary">
+            Start Discovery Quiz
+            <!-- Lucide: Arrow Right -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           QUIZ SCREEN
+           ========================================== -->
+      <div id="quiz-screen" class="screen">
+        <div class="quiz-header">
+          <span class="quiz-title">Career Match Quiz</span>
+          <span id="question-counter" class="quiz-progress-text">Question 1 of 12</span>
+        </div>
+        
+        <!-- Interactive Progress bar -->
+        <div class="progress-bar-container">
+          <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        </div>
+
+        <!-- Question text -->
+        <h3 id="question-text" class="question-title">What subject area gets you most excited?</h3>
+
+        <!-- Multi-choice Options Grid -->
+        <div id="options-container" class="options-grid">
+          <!-- Generated Dynamically by JS -->
+        </div>
+
+        <!-- Navigation buttons -->
+        <div class="quiz-navigation">
+          <button id="back-btn" class="btn btn-secondary">
+            <!-- Lucide: Arrow Left -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Back
+          </button>
+          
+          <button id="next-btn" class="btn btn-primary" disabled>
+            Next Question
+            <!-- Lucide: Arrow Right -->
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==========================================
+           RESULTS SCREEN
+           ========================================== -->
+      <div id="results-screen" class="screen">
+        <div class="results-header">
+          <div class="badge-pill">
+            <!-- Lucide: Award -->
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>
+            Quiz Completed
+          </div>
+          <h2>Your Top Career Matches</h2>
+          <p>Based on your answers, these paths are highly aligned with your interests and skills.</p>
+        </div>
+
+        <!-- Recommendations Container -->
+        <div id="recommendations-container" class="career-recommendations">
+          <!-- Top 3 detailed recommendation cards go here (JS injected) -->
+        </div>
+
+        <!-- Other matches row section -->
+        <div class="other-matches-section">
+          <div class="other-matches-title">
+            <!-- Lucide: Compass -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            Other Careers Worth Exploring
+          </div>
+          <div id="other-matches-container" class="other-matches-list">
+            <!-- Rank 4 and 5 simple matches list (JS injected) -->
+          </div>
+        </div>
+
+        <!-- Guidance Disclaimer Box -->
+        <div class="disclaimer-box">
+          <div class="disclaimer-icon-container">
+            <!-- Lucide: Info -->
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          </div>
+          <div class="disclaimer-content">
+            <h4>Guidance Advisory Note</h4>
+            <p>This career decider provides educational recommendations based on your current preferences and is intended as a helpful starting point for exploration, not as a definitive evaluation. Interests, skills, and economies change. We strongly encourage you to discuss these recommendations, your goals, and educational choices with high school guidance counselors, teachers, parents, or mentors before making final decisions.</p>
+          </div>
+        </div>
+
+        <!-- Footer actions -->
+        <div class="results-footer">
+          <button id="retake-btn" class="btn btn-secondary">
+            <!-- Lucide: RefreshCw -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M3 21v-5h5"/></svg>
+            Retake Discovery Quiz
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       JAVASCRIPT APP LOGIC
+       ========================================== -->
+  <script>
+    /* -------------------------------------------------------------
+       CAREERS DATABASE (16 distinct careers)
+       ------------------------------------------------------------- */
+    const CAREERS = [
+      {
+        id: "software_engineer",
+        name: "Software Engineer",
+        domain: "Technology & Software",
+        description: "Design, build, and maintain computer systems, mobile applications, and software platforms to solve real-world problems.",
+        skills: ["Programming", "System Design", "Analytical Thinking", "Logic"],
+        subjects: ["Computer Science", "Mathematics", "Physics"],
+        roles: ["Full Stack Developer", "Mobile App Engineer", "Systems Architect"],
+        steps: ["Learn programming basics with Python or JavaScript.", "Build simple websites or script text games.", "Explore Computer Science or Software Engineering studies."]
+      },
+      {
+        id: "data_scientist",
+        name: "Data Scientist / AI Analyst",
+        domain: "Technology & Math",
+        description: "Analyze complex datasets using statistical modeling and machine learning algorithms to find hidden patterns and guide strategic decisions.",
+        skills: ["Statistical Analysis", "Machine Learning", "Python/R", "Data Viz"],
+        subjects: ["Advanced Mathematics", "Statistics", "Computer Science"],
+        roles: ["AI Researcher", "Data Consultant", "Machine Learning Engineer"],
+        steps: ["Build strong math foundations in statistics and probability.", "Learn data analysis libraries like Pandas and Matplotlib.", "Practice on public datasets available online."]
+      },
+      {
+        id: "robotics_engineer",
+        name: "Robotics & Automation Engineer",
+        domain: "Engineering & Tech",
+        description: "Research, design, and build robotic devices, mechanical systems, and automated assemblies for space, medicine, and manufacturing.",
+        skills: ["Mechatronics", "3D CAD Modeling", "Embedded Systems Coding", "Physics"],
+        subjects: ["Physics", "Mathematics", "Engineering Drawing", "Coding"],
+        roles: ["Robotics Architect", "Control Systems Designer", "Automation Specialist"],
+        steps: ["Experiment with microcontroller boards like Arduino or Raspberry Pi.", "Build basic mechanical assemblies.", "Focus on physics, trigonometry, and calculus."]
+      },
+      {
+        id: "ux_ui_designer",
+        name: "UX/UI Product Designer",
+        domain: "Design & Technology",
+        description: "Craft intuitive, visually stunning, and highly functional digital interfaces for applications, software, and websites through user research.",
+        skills: ["Interface Design", "Wireframing (Figma)", "User Research", "Empathy"],
+        subjects: ["Art & Design", "Psychology/Sociology", "Graphic Arts"],
+        roles: ["Product Designer", "User Experience Architect", "Interaction Designer"],
+        steps: ["Study design rules like layout grids, color theory, and typography.", "Create interactive mockups for apps using Figma or Adobe XD.", "Read case studies on popular digital redesigns."]
+      },
+      {
+        id: "medical_doctor",
+        name: "Medical Doctor / Clinician",
+        domain: "Medicine & Health Science",
+        description: "Examine patients, diagnose medical conditions, prescribe treatment plans, and perform operations to improve general human wellness.",
+        skills: ["Clinical Diagnosis", "Patient Empathy", "Decision Making", "Physiology"],
+        subjects: ["Biology", "Chemistry", "English Literature", "Physics"],
+        roles: ["General Practitioner", "Pediatrician", "Clinical Surgeon", "Cardiologist"],
+        steps: ["Excel in core natural sciences (biology and chemistry).", "Shadow a local healthcare professional or volunteer at a clinic.", "Develop high empathy and bedside communication skills."]
+      },
+      {
+        id: "clinical_psychologist",
+        name: "Clinical Psychologist",
+        domain: "Medicine & Behavioral Science",
+        description: "Study mental processes, human emotional behaviors, and cognitive patterns to help clients manage mental health disorders and life challenges.",
+        skills: ["Counseling & Therapy", "Active Listening", "Behavioral Diagnosis", "Empathy"],
+        subjects: ["Psychology", "Sociology", "Biology", "English Studies"],
+        roles: ["Child Psychologist", "Therapeutic Counselor", "Behavioral Analyst"],
+        steps: ["Read books on cognitive psychology and human development.", "Volunteer for crisis helplines or community support systems.", "Improve communication, listening, and research writing skills."]
+      },
+      {
+        id: "biotech_researcher",
+        name: "Biotechnology Researcher",
+        domain: "Science & Medicine",
+        description: "Work in laboratory settings researching gene editing, cellular processes, and microbes to create new pharmaceuticals, food products, and biofuels.",
+        skills: ["Laboratory Protocols", "Genetics & Chemistry", "Scientific Writing", "Analysis"],
+        subjects: ["Biology", "Chemistry", "Advanced Mathematics"],
+        roles: ["Genetics Researcher", "Biomedical Specialist", "Bioinformatics Analyst"],
+        steps: ["Participate in science exhibitions and school biology labs.", "Read science publications about biotechnology developments (like CRISPR).", "Apply for internships or lab shadow opportunities."]
+      },
+      {
+        id: "environmental_scientist",
+        name: "Environmental Scientist",
+        domain: "Science & Conservation",
+        description: "Analyze environmental data, study climate trends, and design conservation policies to protect local ecosystems, water grids, and public health.",
+        skills: ["Field Research", "GIS Mapping", "Ecosystem Ecology", "Regulatory Policy"],
+        subjects: ["Geography/Earth Science", "Environmental Science", "Chemistry"],
+        roles: ["Sustainability Consultant", "Wildlife Conservationist", "Ecological Officer"],
+        steps: ["Participate in local conservation, environmental cleanup, or plant surveys.", "Learn GIS software and data logging techniques.", "Keep track of policy discussions regarding climate change."]
+      },
+      {
+        id: "financial_analyst",
+        name: "Financial Analyst",
+        domain: "Business & Finance",
+        description: "Study market vectors, compile company performance reports, and create spreadsheet models to guide smart investments and budgets.",
+        skills: ["Financial Modeling", "Excel / Spreadsheets", "Market Auditing", "Data Modeling"],
+        subjects: ["Mathematics", "Economics", "Accounting", "Business Studies"],
+        roles: ["Investment Analyst", "Portfolio Specialist", "Corporate Budget Manager"],
+        steps: ["Master spreadsheet software (Excel or Google Sheets).", "Practice reading standard company financial statements.", "Follow financial markets and play simulation trading games."]
+      },
+      {
+        id: "marketing_manager",
+        name: "Marketing Brand Manager",
+        domain: "Business & Creative",
+        description: "Direct advertising strategies, design product campaigns, analyze customer preferences, and lead creative agencies to build brand recognition.",
+        skills: ["Brand Strategy", "Campaign Creation", "Social Media Analytics", "Copywriting"],
+        subjects: ["Business Studies", "Media Studies", "Psychology/Sociology"],
+        roles: ["Brand Strategist", "Digital Marketing Director", "Advertising Lead"],
+        steps: ["Observe and analyze what makes current advertising campaigns viral.", "Create mock campaigns for new or imaginary consumer goods.", "Understand basic web analytics and copywriting."]
+      },
+      {
+        id: "corporate_attorney",
+        name: "Corporate Attorney",
+        domain: "Law & Corporate Business",
+        description: "Advise organizations on regulatory laws, negotiate commercial contracts, handle transactions, and protect company intellectual property.",
+        skills: ["Legal Drafting", "Contract Negotiation", "Analytical Thinking", "Persuasion"],
+        subjects: ["History", "English/Literature", "Political Science", "Philosophy"],
+        roles: ["In-house Counsel", "M&A Attorney", "IP Protection Lawyer"],
+        steps: ["Read judicial briefs and study methods of logical argumentation.", "Join a speech, mock trial, or debate team in school.", "Practice reading complex legal frameworks and texts."]
+      },
+      {
+        id: "public_interest_lawyer",
+        name: "Public Interest & Civil Rights Lawyer",
+        domain: "Law & Public Policy",
+        description: "Represent vulnerable groups, champion human rights causes, fight discrimination, and work to reform local laws and justice systems.",
+        skills: ["Litigation Advocacy", "Public Speaking", "Legal Research", "Social Empathy"],
+        subjects: ["Political Science", "History", "Sociology", "English"],
+        roles: ["Public Defender", "Civil Rights Counsel", "Non-Profit Legal Director"],
+        steps: ["Volunteer at legal aid societies or human rights advocacy non-profits.", "Focus on writing persuasive papers and historical legal events.", "Practice debate and public speaking formats."]
+      },
+      {
+        id: "high_school_teacher",
+        name: "High School Teacher / Educator",
+        domain: "Education & Public Service",
+        description: "Design curricula, manage classroom environments, and mentor high school students to prepare them for higher education and career paths.",
+        skills: ["Lesson Presentation", "Classroom Mentorship", "Patience", "Empathy"],
+        subjects: ["Education Science", "Psychology", "Your Selected Specialization"],
+        roles: ["Subject Specialist", "Curriculum Designer", "School Administrator"],
+        steps: ["Practice explaining complex academic topics to peers or family.", "Volunteer to tutor students or work as a camp counselor.", "Build expertise in the subjects you are most passionate about."]
+      },
+      {
+        id: "creative_director",
+        name: "Creative Director / Writer",
+        domain: "Media, Design & Writing",
+        description: "Guide creative departments in design agencies, write copy, conceptualize visual layouts, and define styles for media campaigns.",
+        skills: ["Creative Writing", "Creative Concepting", "Visual Aesthetics", "Leadership"],
+        subjects: ["English Literature", "Fine Arts", "Media Studies", "Graphic Design"],
+        roles: ["Advertising Copywriter", "Creative Director", "Content Strategist"],
+        steps: ["Write short stories, edit advertising copy, or assemble design collages.", "Build a portfolio showing diverse design and writing samples.", "Study iconic media and art styles throughout history."]
+      },
+      {
+        id: "multimedia_journalist",
+        name: "Multimedia Journalist",
+        domain: "Media & Communication",
+        description: "Investigate current affairs, interview community figures, write reports, and record digital stories across print, podcast, and video.",
+        skills: ["Investigative Research", "Media Interviewing", "News Writing", "Audio/Video Editing"],
+        subjects: ["English Language", "History", "Political Studies", "Media Studies"],
+        roles: ["News Correspondent", "Podcast Producer", "Video Investigative Reporter"],
+        steps: ["Write articles for your school paper, or start a blog.", "Learn basic video/audio recording and editing software.", "Stay up-to-date with current events across multiple news outlets."]
+      },
+      {
+        id: "architect",
+        name: "Architect",
+        domain: "Design & Engineering",
+        description: "Develop plans, draw blueprint configurations, and calculate safety parameters to construct houses, commercial centers, and city layouts.",
+        skills: ["Drafting & Sketching", "3D CAD Modeling", "Structural Logic", "Spatial Aesthetics"],
+        subjects: ["Art & Design", "Mathematics (Geometry)", "Physics", "Computer Drafting"],
+        roles: ["Residential Architect", "Urban Planning Consultant", "Green Building Designer"],
+        steps: ["Practice architectural sketching and scale perspectives.", "Explore free 3D design applications such as Trimble SketchUp.", "Research structural materials and historic architecture designs."]
+      }
+    ];
+
+    /* -------------------------------------------------------------
+       QUESTIONS DATABASE (12 Multiple-Choice Questions)
+       ------------------------------------------------------------- */
+    const QUESTIONS = [
+      {
+        id: "subject_area",
+        text: "Which academic subject area gets you most excited?",
+        options: [
+          {
+            text: "Coding, computer systems, and digital technologies",
+            weights: { software_engineer: 3, data_scientist: 2, robotics_engineer: 2, ux_ui_designer: 1 }
+          },
+          {
+            text: "Biology, chemical labs, and understanding human health/behavior",
+            weights: { medical_doctor: 3, clinical_psychologist: 3, biotech_researcher: 3, environmental_scientist: 1 }
+          },
+          {
+            text: "Creative writing, art portfolios, graphic design, and media",
+            weights: { ux_ui_designer: 2, creative_director: 3, multimedia_journalist: 2, architect: 2 }
+          },
+          {
+            text: "Business markets, laws, politics, and social studies",
+            weights: { financial_analyst: 2, marketing_manager: 2, corporate_attorney: 3, public_interest_lawyer: 3, high_school_teacher: 1 }
+          }
+        ]
+      },
+      {
+        id: "working_medium",
+        text: "What is your preferred medium or raw material to work with?",
+        options: [
+          {
+            text: "Data tables, code lines, algorithms, and logical formulas",
+            weights: { software_engineer: 3, data_scientist: 3, financial_analyst: 2 }
+          },
+          {
+            text: "People, patients, students, and human developmental needs",
+            weights: { medical_doctor: 2, clinical_psychologist: 3, high_school_teacher: 3, public_interest_lawyer: 2 }
+          },
+          {
+            text: "Visual components, story narratives, videos, and layouts",
+            weights: { ux_ui_designer: 2, creative_director: 3, multimedia_journalist: 3, marketing_manager: 2 }
+          },
+          {
+            text: "Physical materials, infrastructure, motors, and raw elements",
+            weights: { robotics_engineer: 3, architect: 3, environmental_scientist: 2 }
+          }
+        ]
+      },
+      {
+        id: "problem_solving",
+        text: "How do you naturally approach solving a complex problem?",
+        options: [
+          {
+            text: "Analyze numeric data sets and use strict step-by-step logic",
+            weights: { software_engineer: 2, data_scientist: 3, financial_analyst: 3, corporate_attorney: 2 }
+          },
+          {
+            text: "Brainstorm creative, unconventional ideas and sketch possibilities",
+            weights: { creative_director: 3, ux_ui_designer: 2, architect: 2, marketing_manager: 2 }
+          },
+          {
+            text: "Talk it out with others to build understanding and consensus",
+            weights: { high_school_teacher: 2, clinical_psychologist: 2, public_interest_lawyer: 2, marketing_manager: 2 }
+          },
+          {
+            text: "Conduct hands-on tests and experiment until a solution works",
+            weights: { biotech_researcher: 3, environmental_scientist: 3, robotics_engineer: 2, medical_doctor: 2 }
+          }
+        ]
+      },
+      {
+        id: "environment",
+        text: "What type of work environment makes you feel most in your element?",
+        options: [
+          {
+            text: "A sleek, tech-forward office or a flexible remote computer setup",
+            weights: { software_engineer: 3, data_scientist: 2, ux_ui_designer: 2, marketing_manager: 1 }
+          },
+          {
+            text: "A clean laboratory room, patient clinic, or healthcare hospital",
+            weights: { medical_doctor: 3, biotech_researcher: 3, clinical_psychologist: 1 }
+          },
+          {
+            text: "A dynamic classroom space, design studio, or community center",
+            weights: { high_school_teacher: 3, creative_director: 2, clinical_psychologist: 2 }
+          },
+          {
+            text: "Out doors in the field, investigating nature, or construction sites",
+            weights: { environmental_scientist: 3, architect: 2, robotics_engineer: 1 }
+          }
+        ]
+      },
+      {
+        id: "team_role",
+        text: "When working on a group project, what role do you naturally fall into?",
+        options: [
+          {
+            text: "The Strategic Leader who directs operations and presentations",
+            weights: { corporate_attorney: 2, marketing_manager: 3, creative_director: 2, financial_analyst: 1 }
+          },
+          {
+            text: "The Technical Specialist who writes the code or configures the system",
+            weights: { software_engineer: 3, robotics_engineer: 2, biotech_researcher: 2 }
+          },
+          {
+            text: "The Communicator who explains arguments and helps members agree",
+            weights: { public_interest_lawyer: 3, high_school_teacher: 2, clinical_psychologist: 2, multimedia_journalist: 1 }
+          },
+          {
+            text: "The Designer who polishes visual details and interactive components",
+            weights: { ux_ui_designer: 3, architect: 2, creative_director: 2 }
+          }
+        ]
+      },
+      {
+        id: "motivation",
+        text: "What primary outcome drives and motivates your hard work?",
+        options: [
+          {
+            text: "Constructing physical or digital tools, apps, and machinery",
+            weights: { software_engineer: 3, robotics_engineer: 3, architect: 1 }
+          },
+          {
+            text: "Helping clients overcome challenges and improving their lives",
+            weights: { medical_doctor: 2, clinical_psychologist: 3, high_school_teacher: 3, public_interest_lawyer: 2 }
+          },
+          {
+            text: "Uncovering verifiable truths, scientific facts, and new research",
+            weights: { biotech_researcher: 3, environmental_scientist: 2, data_scientist: 2, multimedia_journalist: 2 }
+          },
+          {
+            text: "Maximizing organizational efficiency, financial growth, or legal stability",
+            weights: { financial_analyst: 3, corporate_attorney: 3, marketing_manager: 2 }
+          }
+        ]
+      },
+      {
+        id: "math_attitude",
+        text: "How do you feel about working with numbers, statistics, and mathematics?",
+        options: [
+          {
+            text: "I enjoy finding hidden trends, formulas, and graphing data models",
+            weights: { data_scientist: 3, financial_analyst: 3, robotics_engineer: 2, software_engineer: 1 }
+          },
+          {
+            text: "They are useful tools, but I prefer applying them to design or science labs",
+            weights: { architect: 2, environmental_scientist: 2, biotech_researcher: 2, ux_ui_designer: 1 }
+          },
+          {
+            text: "I prefer working with essays, media stories, and creative concepts",
+            weights: { creative_director: 2, multimedia_journalist: 2, clinical_psychologist: 2, public_interest_lawyer: 2 }
+          },
+          {
+            text: "I want to focus on teaching, community service, or patient recovery",
+            weights: { high_school_teacher: 3, medical_doctor: 2, clinical_psychologist: 2, public_interest_lawyer: 1 }
+          }
+        ]
+      },
+      {
+        id: "public_presentation",
+        text: "If you had to speak in public, what topic would make you most confident?",
+        options: [
+          {
+            text: "Pitching an advertising strategy, branding idea, or marketing plan",
+            weights: { marketing_manager: 3, creative_director: 2, corporate_attorney: 2 }
+          },
+          {
+            text: "Explaining scientific theories, database structures, or robot controls",
+            weights: { data_scientist: 2, software_engineer: 2, biotech_researcher: 2, robotics_engineer: 2 }
+          },
+          {
+            text: "Teaching an academic lesson to teenagers or a study group",
+            weights: { high_school_teacher: 3, clinical_psychologist: 2, environmental_scientist: 1 }
+          },
+          {
+            text: "Advocating for a human rights policy or presenting legal cases",
+            weights: { public_interest_lawyer: 3, corporate_attorney: 2, multimedia_journalist: 2 }
+          }
+        ]
+      },
+      {
+        id: "tech_relationship",
+        text: "What is your preferred relationship with modern technology?",
+        options: [
+          {
+            text: "I want to build it behind the screen (coding, mechanical wiring)",
+            weights: { software_engineer: 3, robotics_engineer: 2, data_scientist: 2 }
+          },
+          {
+            text: "I want to shape how it looks, behaves, and functions for users",
+            weights: { ux_ui_designer: 3, creative_director: 2, architect: 1 }
+          },
+          {
+            text: "I want to study its influence on social behavior, psychology, or learning",
+            weights: { clinical_psychologist: 2, high_school_teacher: 2, multimedia_journalist: 2, environmental_scientist: 1 }
+          },
+          {
+            text: "I want to use technology to optimize business statistics and legal compliance",
+            weights: { corporate_attorney: 2, financial_analyst: 2, marketing_manager: 2 }
+          }
+        ]
+      },
+      {
+        id: "weekend_project",
+        text: "How would you prefer to spend time on a weekend project?",
+        options: [
+          {
+            text: "Writing a script program, making a basic website, or wiring components",
+            weights: { software_engineer: 3, robotics_engineer: 3, ux_ui_designer: 1 }
+          },
+          {
+            text: "Drafting a story chapter, painting a design, or editing video footage",
+            weights: { creative_director: 3, multimedia_journalist: 2, ux_ui_designer: 2, architect: 1 }
+          },
+          {
+            text: "Volunteering to tutor peers, help at a hospital, or lead a charity group",
+            weights: { high_school_teacher: 3, medical_doctor: 2, clinical_psychologist: 2, public_interest_lawyer: 2 }
+          },
+          {
+            text: "Balancing investment assets, analyzing stock charts, or auditing terms",
+            weights: { financial_analyst: 3, corporate_attorney: 2, marketing_manager: 1 }
+          }
+        ]
+      },
+      {
+        id: "personal_strength",
+        text: "What do you consider your greatest personal cognitive strength?",
+        options: [
+          {
+            text: "Structured reasoning, logical deduction, and mathematical analysis",
+            weights: { software_engineer: 2, data_scientist: 3, financial_analyst: 2, corporate_attorney: 2 }
+          },
+          {
+            text: "High empathy, active listening, and understanding people's feelings",
+            weights: { clinical_psychologist: 3, medical_doctor: 2, high_school_teacher: 2, public_interest_lawyer: 2 }
+          },
+          {
+            text: "Aesthetic visualization, creative imagination, and storytelling narrative",
+            weights: { ux_ui_designer: 2, creative_director: 3, multimedia_journalist: 2, architect: 2 }
+          },
+          {
+            text: "Physical precision, attention to detail, and mechanical layouts",
+            weights: { robotics_engineer: 3, architect: 2, biotech_researcher: 2, environmental_scientist: 1 }
+          }
+        ]
+      },
+      {
+        id: "future_legacy",
+        text: "If you could fund one major project in the future, which would it be?",
+        options: [
+          {
+            text: "An advanced vaccine cure or a highly efficient green energy system",
+            weights: { medical_doctor: 2, biotech_researcher: 3, environmental_scientist: 3, robotics_engineer: 1 }
+          },
+          {
+            text: "A complex software algorithm, smartphone app, or custom robotics system",
+            weights: { software_engineer: 3, robotics_engineer: 3, ux_ui_designer: 2 }
+          },
+          {
+            text: "A world-class visual museum, viral documentary, or building landmark",
+            weights: { creative_director: 3, architect: 3, marketing_manager: 2, multimedia_journalist: 1 }
+          },
+          {
+            text: "An educational academy foundation, legal defense fund, or social policy legislation",
+            weights: { public_interest_lawyer: 3, high_school_teacher: 3, clinical_psychologist: 2, corporate_attorney: 1 }
+          }
+        ]
+      }
+    ];
+
+    /* -------------------------------------------------------------
+       STATE MANAGEMENT
+       ------------------------------------------------------------- */
+    let currentQuestionIndex = 0;
+    let userAnswers = []; // Stores the selected option index for each question
+    const maxScores = {}; // Calculated dynamically at launch
+
+    /* -------------------------------------------------------------
+       DOM ELEMENT REFERENCES
+       ------------------------------------------------------------- */
+    const welcomeScreen = document.getElementById("welcome-screen");
+    const quizScreen = document.getElementById("quiz-screen");
+    const resultsScreen = document.getElementById("results-screen");
+
+    const startBtn = document.getElementById("start-btn");
+    const backBtn = document.getElementById("back-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const retakeBtn = document.getElementById("retake-btn");
+
+    const questionCounter = document.getElementById("question-counter");
+    const progressBarFill = document.getElementById("progress-bar-fill");
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const recommendationsContainer = document.getElementById("recommendations-container");
+    const otherMatchesContainer = document.getElementById("other-matches-container");
+
+    /* -------------------------------------------------------------
+       INITIALIZATION
+       ------------------------------------------------------------- */
+    function init() {
+      calculateMaxScores();
+      setupEventListeners();
+    }
+
+    // Dynamic calculation of the maximum possible score for each career.
+    // This forms the correct mathematical baseline for percentage matches.
+    function calculateMaxScores() {
+      // Initialize scores map
+      CAREERS.forEach(c => {
+        maxScores[c.id] = 0;
+      });
+
+      // Loop through all questions
+      QUESTIONS.forEach(q => {
+        const tempMax = {};
+        // Look at the score added by each option in the question
+        q.options.forEach(opt => {
+          Object.keys(opt.weights).forEach(cId => {
+            const wt = opt.weights[cId];
+            if (!tempMax[cId] || wt > tempMax[cId]) {
+              tempMax[cId] = wt;
+            }
+          });
+        });
+
+        // Add the max possible weight from this question to the career total
+        Object.keys(tempMax).forEach(cId => {
+          maxScores[cId] += tempMax[cId];
+        });
+      });
+    }
+
+    function setupEventListeners() {
+      startBtn.addEventListener("click", startQuiz);
+      backBtn.addEventListener("click", handleBack);
+      nextBtn.addEventListener("click", handleNext);
+      retakeBtn.addEventListener("click", resetQuiz);
+    }
+
+    /* -------------------------------------------------------------
+       SCREEN CONTROLS & NAVIGATION LOGIC
+       ------------------------------------------------------------- */
+    function startQuiz() {
+      welcomeScreen.classList.remove("active");
+      resultsScreen.classList.remove("active");
+      quizScreen.classList.add("active");
+      
+      currentQuestionIndex = 0;
+      userAnswers = [];
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      const question = QUESTIONS[currentQuestionIndex];
+      
+      // Update header counters
+      questionCounter.innerText = `Question ${currentQuestionIndex + 1} of ${QUESTIONS.length}`;
+      
+      // Update progress bar width
+      const progressPercent = ((currentQuestionIndex) / QUESTIONS.length) * 100;
+      progressBarFill.style.width = `${progressPercent}%`;
+
+      // Update question text
+      questionText.innerText = question.text;
+
+      // Render answer choices
+      optionsContainer.innerHTML = "";
+      const currentSelection = userAnswers[currentQuestionIndex];
+
+      question.options.forEach((opt, idx) => {
+        const optionLetter = String.fromCharCode(65 + idx); // A, B, C, D
+        const isSelected = currentSelection === idx;
+
+        const optionCard = document.createElement("div");
+        optionCard.className = `option-card ${isSelected ? 'selected' : ''}`;
+        optionCard.innerHTML = `
+          <div class="option-indicator">${optionLetter}</div>
+          <span class="option-text">${opt.text}</span>
+          <div class="option-checkmark">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+        `;
+
+        optionCard.addEventListener("click", () => selectOption(idx));
+        optionsContainer.appendChild(optionCard);
+      });
+
+      // Back button visibility
+      if (currentQuestionIndex === 0) {
+        backBtn.style.visibility = "hidden";
+      } else {
+        backBtn.style.visibility = "visible";
+      }
+
+      // Next button text and activation
+      if (currentQuestionIndex === QUESTIONS.length - 1) {
+        nextBtn.innerHTML = `
+          Calculate Results
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m10 8 4 4-4 4"/></svg>
+        `;
+      } else {
+        nextBtn.innerHTML = `
+          Next Question
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        `;
+      }
+
+      // Check if an option is already selected to enable/disable Next button
+      if (currentSelection !== undefined) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    function selectOption(idx) {
+      // Save user answer
+      userAnswers[currentQuestionIndex] = idx;
+
+      // Update Option CSS classes
+      const optionCards = optionsContainer.querySelectorAll(".option-card");
+      optionCards.forEach((card, i) => {
+        if (i === idx) {
+          card.classList.add("selected");
+        } else {
+          card.classList.remove("selected");
+        }
+      });
+
+      // Enable the next button
+      nextBtn.disabled = false;
+    }
+
+    function handleNext() {
+      if (currentQuestionIndex < QUESTIONS.length - 1) {
+        currentQuestionIndex++;
+        loadQuestion();
+      } else {
+        // Complete the progress bar fill on completion
+        progressBarFill.style.width = "100%";
+        setTimeout(showResults, 300);
+      }
+    }
+
+    function handleBack() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion();
+      }
+    }
+
+    function resetQuiz() {
+      resultsScreen.classList.remove("active");
+      welcomeScreen.classList.add("active");
+      currentQuestionIndex = 0;
+      userAnswers = [];
+    }
+
+    /* -------------------------------------------------------------
+       SCORING ENGINE & RESULTS CALCULATION
+       ------------------------------------------------------------- */
+    function showResults() {
+      // Hide Quiz Screen, Show Results Screen
+      quizScreen.classList.remove("active");
+      resultsScreen.classList.add("active");
+
+      // Initialize Career Scores
+      const careerScores = {};
+      CAREERS.forEach(c => {
+        careerScores[c.id] = 0;
+      });
+
+      // Aggregate points from selections
+      userAnswers.forEach((selectedIdx, qIdx) => {
+        const option = QUESTIONS[qIdx].options[selectedIdx];
+        if (option && option.weights) {
+          Object.keys(option.weights).forEach(cId => {
+            careerScores[cId] += option.weights[cId];
+          });
+        }
+      });
+
+      // Calculate percentage matches
+      const matchedCareers = CAREERS.map(c => {
+        const rawScore = careerScores[c.id];
+        const maxScore = maxScores[c.id] || 1; // Safeguard division
+        
+        // Calculate raw percentage
+        let percentage = Math.round((rawScore / maxScore) * 100);
+        
+        // Cap the percentage value between 0% and 100%
+        percentage = Math.max(0, Math.min(100, percentage));
+
+        return {
+          ...c,
+          matchPercentage: percentage
+        };
+      });
+
+      // Sort careers by match percentage descending
+      matchedCareers.sort((a, b) => b.matchPercentage - a.matchPercentage);
+
+      // Render recommendations
+      renderResultsDOM(matchedCareers);
+    }
+
+    /* -------------------------------------------------------------
+       DOM RENDERING - RESULTS
+       ------------------------------------------------------------- */
+    function renderResultsDOM(sortedCareers) {
+      recommendationsContainer.innerHTML = "";
+      otherMatchesContainer.innerHTML = "";
+
+      // 1. Render Top 3 Careers with full details
+      const top3 = sortedCareers.slice(0, 3);
+      top3.forEach((career, index) => {
+        const isFeatured = index === 0;
+
+        const card = document.createElement("div");
+        card.className = `career-card ${isFeatured ? 'featured-match' : ''}`;
+        
+        // Format lists for skills and subjects
+        const skillsHTML = career.skills.map(s => `<span class="tag-pill skill-tag">${s}</span>`).join("");
+        const subjectsHTML = career.subjects.map(sub => `<span class="tag-pill subject-tag">${sub}</span>`).join("");
+
+        // Format job roles list
+        const rolesHTML = career.roles.map(r => `<li>${r}</li>`).join("");
+        
+        // Format next steps list
+        const stepsHTML = career.steps.map(step => `<li>${step}</li>`).join("");
+
+        card.innerHTML = `
+          <div class="career-card-top">
+            <div class="career-title-area">
+              <div class="career-domain">${career.domain}</div>
+              <h3 class="career-name">${career.name}</h3>
+            </div>
+            <div class="match-gauge-wrapper">
+              <div class="match-percentage">${career.matchPercentage}%</div>
+              <div class="match-label">Match Score</div>
+            </div>
+          </div>
+
+          <p class="career-desc">${career.description}</p>
+
+          <div class="meta-tags-container">
+            <div class="tag-row">
+              <span class="tag-row-label">Top Skills:</span>
+              <div class="tag-pills">${skillsHTML}</div>
+            </div>
+            <div class="tag-row">
+              <span class="tag-row-label">Key Subjects:</span>
+              <div class="tag-pills">${subjectsHTML}</div>
+            </div>
+          </div>
+
+          <div class="career-details-grid">
+            <div>
+              <div class="detail-section-title">
+                <!-- Lucide: Briefcase -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>
+                Example Job Roles
+              </div>
+              <ul class="detail-list">
+                ${rolesHTML}
+              </ul>
+            </div>
+            <div>
+              <div class="detail-section-title">
+                <!-- Lucide: Compass / Target -->
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Next Steps to Explore
+              </div>
+              <ul class="detail-list steps-list">
+                ${stepsHTML}
+              </ul>
+            </div>
+          </div>
+        `;
+
+        recommendationsContainer.appendChild(card);
+      });
+
+      // 2. Render Ranks 4 & 5 under Other matches
+      const otherMatches = sortedCareers.slice(3, 5);
+      otherMatches.forEach(career => {
+        const row = document.createElement("div");
+        row.className = "other-match-row";
+        row.innerHTML = `
+          <div class="other-match-info">
+            <span class="other-match-name">${career.name}</span>
+            <span class="other-match-domain">${career.domain}</span>
+          </div>
+          <span class="other-match-percentage">${career.matchPercentage}% Match</span>
+        `;
+        otherMatchesContainer.appendChild(row);
+      });
+    }
+
+    // Run launcher on DOM load
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
